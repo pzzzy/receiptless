@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Setup Wizard | Retail OS</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: radial-gradient(circle at top right, #1a1a2e, #0f0f1a);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+            color: white;
+            font-family: 'Outfit', sans-serif;
+        }
+        .setup-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 3rem;
+            border-radius: 2rem;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+        .step {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+        .step.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .progress-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #6366f1, #a855f7);
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 2rem 2rem 0 0;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 1rem;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.5);
+        }
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        input, textarea {
+            width: 100%;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            padding: 0.8rem;
+            border-radius: 0.8rem;
+            margin-bottom: 1rem;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+        label {
+            display: block;
+            font-size: 0.8rem;
+            opacity: 0.6;
+            margin-bottom: 0.4rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05rem;
+        }
+        .printer-test-status {
+            padding: 1rem;
+            border-radius: 1rem;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            display: none;
+        }
+        .status-success { background: rgba(34, 197, 94, 0.1); color: #4ade80; display: block; }
+        .status-error { background: rgba(239, 68, 68, 0.1); color: #f87171; display: block; }
+    </style>
+</head>
+<body>
+    <div class="setup-card">
+        <div id="progress" class="progress-bar" style="width: 25%;"></div>
+        
+        <!-- Welcome -->
+        <div class="step active" id="step1">
+            <h1 style="font-size: 2.5rem; margin-bottom: 1rem;">Welcome to <span style="background: linear-gradient(to right, #6366f1, #a855f7); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Retail OS</span></h1>
+            <p style="color: rgba(255,255,255,0.6); margin-bottom: 2rem;">Let's get your store configured for high-fidelity thermal printing. This will only take a minute.</p>
+            <button class="btn-primary" onclick="nextStep(2)">Get Started →</button>
+        </div>
+
+        <!-- Store Info -->
+        <div class="step" id="step2">
+            <h2 style="margin-bottom: 1.5rem;">Store Identity</h2>
+            <label>Store Name</label>
+            <input type="text" id="s-name" placeholder="e.g. ☕ NEBULA NIRVANA">
+            <label>Tagline</label>
+            <input type="text" id="s-tag" placeholder="e.g. TRANSCENDING RETAIL ✨">
+            <label>Full Address</label>
+            <textarea id="s-addr" rows="2" placeholder="123 Galaxy Way, Sector 7"></textarea>
+            <div style="display: flex; gap: 1rem;">
+                <button onclick="nextStep(1)" style="background: none; border: 1px solid rgba(255,255,255,0.2); color: white; padding: 1rem 2rem; border-radius: 1rem; cursor: pointer;">Back</button>
+                <button class="btn-primary" onclick="nextStep(3)">Continue</button>
+            </div>
+        </div>
+
+        <!-- Printer Config -->
+        <div class="step" id="step3">
+            <h2 style="margin-bottom: 1.5rem;">Printer Hardware</h2>
+            <p style="color: rgba(255,255,255,0.6); font-size: 0.9rem; margin-bottom: 1.5rem;">The system is optimized for POS80 thermal printers. Ensure your device is connected via USB.</p>
+            
+            <div style="background: rgba(255,255,255,0.03); padding: 1.5rem; border-radius: 1rem; border: 1px dashed rgba(255,255,255,0.1); margin-bottom: 1.5rem;">
+                <h4 style="margin-bottom: 0.5rem;">USB Detection</h4>
+                <p id="usb-status" style="font-size: 0.8rem; opacity: 0.7;">Checking for hardware...</p>
+                <button onclick="testPrinter()" id="test-btn" class="btn-primary" style="margin-top: 1rem; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);">🖨️ Run Alignment Test</button>
+                <div id="test-status" class="printer-test-status"></div>
+            </div>
+
+            <div style="display: flex; gap: 1rem;">
+                <button onclick="nextStep(2)" style="background: none; border: 1px solid rgba(255,255,255,0.2); color: white; padding: 1rem 2rem; border-radius: 1rem; cursor: pointer;">Back</button>
+                <button class="btn-primary" onclick="nextStep(4)">Continue</button>
+            </div>
+        </div>
+
+        <!-- Finish -->
+        <div class="step" id="step4">
+            <h2 style="margin-bottom: 1.5rem;">All Set!</h2>
+            <p style="color: rgba(255,255,255,0.6); margin-bottom: 2rem;">Configuration complete. You're now ready to process transactions with beautiful high-fidelity receipts.</p>
+            <button class="btn-primary" onclick="finishSetup()" style="width: 100%; justify-content: center;">Launch Retail OS 🚀</button>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        const config = {
+            store_info: {},
+            tax_rate: 6.25,
+            printer_ip: ""
+        };
+
+        function nextStep(n) {
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            document.getElementById(`step${n}`).classList.add('active');
+            document.getElementById('progress').style.width = (n * 25) + '%';
+            currentStep = n;
+
+            if (n === 3) checkUSB();
+        }
+
+        async function checkUSB() {
+            const status = document.getElementById('usb-status');
+            status.textContent = "Searching for POS80 (0x0483:0x5720)...";
+            try {
+                const res = await fetch('/api/setup/detect-usb');
+                const data = await res.json();
+                if (data.detected) {
+                    status.innerHTML = "✅ <span style='color: #4ade80'>Hardware Detected</span>: POS80 Thermal Printer";
+                } else {
+                    status.innerHTML = "❌ <span style='color: #f87171'>Device Not Found</span>. Please check USB connection.";
+                }
+            } catch (e) {
+                status.textContent = "Error checking hardware.";
+            }
+        }
+
+        async function testPrinter() {
+            const status = document.getElementById('test-status');
+            const btn = document.getElementById('test-btn');
+            status.textContent = "Sending test pattern...";
+            status.className = "printer-test-status status-success";
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/setup/test-print', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        name: document.getElementById('s-name').value || "TEST STORE",
+                        tagline: document.getElementById('s-tag').value || "TESTING ALIGNMENT",
+                        address: document.getElementById('s-addr').value || "123 TEST ST",
+                        website: "https://your-store.biz",
+                        footer: "~~~ TEST PRINT ~~~"
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    status.textContent = "Test print delivered successfully!";
+                } else {
+                    status.textContent = "Print failed: " + data.message;
+                    status.className = "printer-test-status status-error";
+                }
+            } catch (e) {
+                status.textContent = "Error communicating with server.";
+                status.className = "printer-test-status status-error";
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function finishSetup() {
+            config.store_info = {
+                name: document.getElementById('s-name').value || "MY RETAIL STORE",
+                tagline: document.getElementById('s-tag').value || "QUALITY & SERVICE",
+                address: document.getElementById('s-addr').value || "123 MAIN ST",
+                website: "https://your-store.biz",
+                footer: "~~~ ❤️ THANKS FOR VISITING ❤️ ~~~"
+            };
+
+            try {
+                const res = await fetch('/api/settings', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(config)
+                });
+                if (res.ok) {
+                    window.location.href = "/";
+                }
+            } catch (e) {
+                alert("Failed to save settings.");
+            }
+        }
+    </script>
+</body>
+</html>

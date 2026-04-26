@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beautiful POS | Modern Register</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+</head>
+<body>
+    <aside class="sidebar">
+        <h2>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.72v-.51a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+            Store Settings
+        </h2>
+        
+        <div class="input-group">
+            <label>Store Name</label>
+            <input type="text" id="store-name" placeholder="Modern Retail">
+        </div>
+        
+        <div class="input-group">
+            <label>Tagline</label>
+            <input type="text" id="store-tagline" placeholder="Elegance in every transaction">
+        </div>
+        
+        <div class="input-group">
+            <label>Address</label>
+            <input type="text" id="store-address" placeholder="123 Designer Lane, NY">
+        </div>
+        
+        <div class="input-group">
+            <label>Website</label>
+            <input type="text" id="store-website" placeholder="https://premium-pos.com">
+        </div>
+        
+        <div class="input-group">
+            <label>Footer Message</label>
+            <input type="text" id="store-footer" placeholder="Thank you for shopping">
+        </div>
+        
+        <div class="input-group">
+            <label>Tax Rate (%)</label>
+            <input type="number" id="tax-rate" step="0.01" placeholder="6.25">
+        </div>
+        
+        <button class="btn btn-primary" id="save-settings">Save Configuration</button>
+
+        <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 1rem 0;">
+
+        <h2>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            Lookup
+        </h2>
+        <div class="input-group">
+            <label>Transaction ID</label>
+            <input type="text" id="lookup-id" placeholder="Ex: ABCD123">
+        </div>
+        <button class="btn" style="background: rgba(255,255,255,0.1); color: white;" id="lookup-btn">Find Transaction</button>
+    </aside>
+
+    <main class="main-content">
+        <header class="header">
+            <h1>Beautiful POS System</h1>
+            <div id="status-indicator" style="font-size: 0.8rem; color: var(--text-secondary);">
+                System Ready • <span id="current-time"></span>
+            </div>
+        </header>
+
+        <div class="dashboard-grid">
+            <section class="products-container">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h2 style="font-size: 1.1rem; color: var(--text-secondary);">Available Products</h2>
+                    <div style="position: relative;">
+                        <input type="text" id="product-search" placeholder="Search items..." style="padding: 0.5rem 2rem 0.5rem 0.5rem; width: 200px;">
+                        <button id="clear-search" style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-secondary); cursor: pointer; display: none; font-size: 1.2rem;">&times;</button>
+                    </div>
+                </div>
+                <div class="products-grid" id="products-grid">
+                    <!-- Products will be injected here -->
+                </div>
+            </section>
+
+            <section class="cart-container">
+                <h2 style="font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 1rem;">Current Cart</h2>
+                
+                <div class="input-group" style="margin-bottom: 1.5rem;">
+                    <label>Customer Name (Optional)</label>
+                    <input type="text" id="customer-name" placeholder="Enter name for callout..." style="background: rgba(255,255,255,0.05);">
+                </div>
+
+                <div class="cart-items" id="cart-items">
+                    <!-- Cart items will be injected here -->
+                    <div style="text-align: center; color: var(--text-secondary); margin-top: 2rem;">
+                        Cart is empty
+                    </div>
+                </div>
+
+                <div class="cart-totals">
+                    <div class="total-row">
+                        <span>Subtotal</span>
+                        <span id="subtotal">$0.00</span>
+                    </div>
+                    <div class="total-row">
+                        <span>Tax (<span id="tax-percent-display">0</span>%)</span>
+                        <span id="tax">$0.00</span>
+                    </div>
+                    <div class="total-row grand-total">
+                        <span>Total</span>
+                        <span id="total">$0.00</span>
+                    </div>
+                    
+                    <button class="btn btn-checkout" id="checkout-btn">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 0.5rem;"><polyline points="20 6 9 17 4 12"/></svg>
+                        Checkout & Print
+                    </button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Digital Receipt Modal -->
+    <div id="receipt-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div id="digital-receipt" class="receipt-preview">
+                <!-- Receipt content will be rendered here -->
+            </div>
+            <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                <button id="download-receipt-btn" class="btn btn-primary" style="flex: 1;">Save Digital Copy</button>
+                <button id="reprint-btn" class="btn" style="flex: 1; background: #334155; color: white;">Print Copy</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
